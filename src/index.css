@@ -1,0 +1,278 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-display: "Cormorant Garamond", Georgia, serif;
+  --font-hand: "Caveat", cursive;
+  --font-sans-ui: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  --color-midnight-deep: #050912;
+  --color-midnight: #080f1f;
+  --color-midnight-soft: #0e1930;
+  --color-pine-deep: #0c261f;
+  --color-pine: #154033;
+  --color-burgundy: #7d1d2e;
+  --color-burgundy-bright: #9e263b;
+  --color-gold: #e2c07d;
+  --color-gold-bright: #f4dca6;
+  --color-cream: #f8f1e3;
+  --color-cream-deep: #ede1ca;
+  --color-ink: #241e1b;
+}
+
+@layer base {
+  html {
+    background-color: #060b16;
+    color: #f3efe6;
+    font-family: var(--font-sans-ui);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  .font-display {
+    font-family: var(--font-serif-display);
+  }
+
+  .font-hand {
+    font-family: var(--font-hand);
+  }
+
+  .font-ui {
+    font-family: var(--font-sans-ui);
+  }
+}
+
+/* Custom paper grain texture overlay */
+.paper-texture {
+  background-color: #f8f1e3;
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 252, 244, 0.92), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(224, 206, 174, 0.45), transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(130, 108, 78, 0.018) 0px,
+      rgba(130, 108, 78, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+.envelope-paper {
+  background-color: #f3e9d6;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 250, 240, 0.8), transparent 65%),
+    radial-gradient(ellipse at 50% 100%, rgba(199, 177, 142, 0.35), transparent 60%);
+}
+
+/* 3D Envelope utilities */
+.perspective-1400 {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* Soft floating & glowing keyframes */
+@keyframes moonBreathe {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 0 28px rgba(244, 220, 166, 0.48)) drop-shadow(0 0 72px rgba(226, 192, 125, 0.24));
+  }
+  50% {
+    transform: translateY(-7px) scale(1.025);
+    filter: drop-shadow(0 0 42px rgba(244, 220, 166, 0.68)) drop-shadow(0 0 96px rgba(226, 192, 125, 0.36));
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--float-rot, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(var(--float-rot, 0deg));
+  }
+}
+
+@keyframes candleFlicker {
+  0%, 100% {
+    transform: scale(1) rotate(-1deg);
+    opacity: 0.9;
+  }
+  28% {
+    transform: scale(1.07, 0.96) rotate(1.5deg);
+    opacity: 1;
+  }
+  56% {
+    transform: scale(0.95, 1.05) rotate(-0.5deg);
+    opacity: 0.84;
+  }
+  80% {
+    transform: scale(1.04, 0.98) rotate(1deg);
+    opacity: 0.95;
+  }
+}
+
+@keyframes candleHalo {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes lightTwinkle {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.6) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-95px) scale(1.15) rotate(var(--drift-rot, 18deg));
+  }
+}
+
+@keyframes shootingStarBanner {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10vw, -6vh, 0) rotate(22deg) scaleX(0.3);
+  }
+  15% {
+    opacity: 1;
+    transform: translate3d(18vw, 6vh, 0) rotate(22deg) scaleX(1);
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(110vw, 42vh, 0) rotate(22deg) scaleX(0.6);
+  }
+}
+
+@keyframes modalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.animate-moon-breathe {
+  animation: moonBreathe 7s ease-in-out infinite;
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 6.5s ease-in-out infinite;
+}
+
+.animate-candle-flame {
+  animation: candleFlicker 2.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-candle-halo {
+  animation: candleHalo 3.4s ease-in-out infinite;
+}
+
+.animate-light-twinkle {
+  animation: lightTwinkle 3.2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+}
+
+.animate-float-up {
+  animation: floatUpFade 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-shooting-banner {
+  animation: shootingStarBanner 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-in {
+  animation: modalIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes starPop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-star-pop {
+  animation: starPop 2.8s ease-in-out infinite;
+}
+
+/* Subtle custom scrollbar for Edit Mode drawer */
+.keepsake-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.keepsake-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+.keepsake-scroll::-webkit-scrollbar-thumb {
+  background: rgba(226, 192, 125, 0.32);
+  border-radius: 9999px;
+}
+.keepsake-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(226, 192, 125, 0.52);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-moon-breathe,
+  .animate-gentle-float,
+  .animate-candle-flame,
+  .animate-candle-halo,
+  .animate-light-twinkle,
+  .animate-shimmer,
+  .animate-star-pop,
+  .animate-shooting-banner {
+    animation: none !important;
+  }
+}

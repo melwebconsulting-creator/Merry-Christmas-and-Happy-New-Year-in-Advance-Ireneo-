@@ -1,0 +1,6 @@
+{
+  "name": "Winter Letter — Magical Christmas & New Year 2027",
+  "description": "A dreamy, interactive Christmas and New Year 2027 keepsake letter with animated skies, wax-sealed envelope, Polaroid scrapbook gallery, hidden surprises, golden fireworks, and full customization edit mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

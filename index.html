@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Winter Letter — A Little Christmas Surprise for You</title>
+    <meta
+      name="description"
+      content="A magical, interactive Christmas and New Year 2027 greeting letter with animated winter skies, wax-sealed envelope, Polaroid scrapbook gallery, hidden surprises, golden fireworks, and full Edit Mode."
+    />
+    <meta property="og:title" content="Winter Letter — A Little Christmas Surprise for You" />
+    <meta
+      property="og:description"
+      content="Someone prepared something special for you this Christmas and New Year 2027."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Romantic Serif, Handwritten Script & Clean UI Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Linked Stylesheet -->
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+
+  <body data-accent="gold">
+    <!-- Full-Viewport Animated Night Sky Canvas (Stars, Snow, Sparkles, Shooting Stars, Fireworks) -->
+    <canvas id="night-sky-canvas" aria-hidden="true"></canvas>
+
+    <!-- Floating Sparkle / Heart Burst Layer -->
+    <div id="burst-layer" aria-hidden="true"></div>
+
+    <!-- Shooting Star Banner Element (triggered on Wish / Finale) -->
+    <div id="wish-shooting-star" class="wish-shooting-star" aria-hidden="true"></div>
+
+    <!-- ================================================================
+         TOP NAVIGATION (3-Zone Contract: Wordmark · Links · Primary Action)
+         ================================================================ -->
+    <header id="site-header" class="site-header">
+      <div class="header-inner">
+        <a href="#opening" class="site-wordmark" data-field="siteTitle">Winter Letter</a>
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#envelope" class="nav-link" data-field="navLabels.letter">Letter</a>
+          <a href="#gallery" class="nav-link" data-field="navLabels.gallery">Gallery</a>
+          <a href="#surprises" class="nav-link" data-field="navLabels.surprises">Surprises</a>
+          <a href="#newyear" class="nav-link" data-field="navLabels.newYear">New Year 2027</a>
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            id="open-edit-btn"
+            class="btn-header-edit"
+            aria-label="Open Edit Mode"
+          >
+            Edit Mode
+          </button>
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-nav"
+          >
+            <span class="menu-bar"></span>
+            <span class="menu-bar"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile" hidden>
+        <a href="#envelope" class="mobile-nav-link" data-field="navLabels.letter">Letter</a>
+        <a href="#gallery" class="mobile-nav-link" data-field="navLabels.gallery">Gallery</a>
+        <a href="#surprises" class="mobile-nav-link" data-field="navLabels.surprises">Surprises</a>
+        <a href="#newyear" class="mobile-nav-link" data-field="navLabels.newYear">New Year 2027</a>
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <!-- ================================================================
+           SECTION 1: OPENING SCREEN – A MAGICAL CHRISTMAS NIGHT
+           ================================================================ -->
+      <section id="opening" class="hero-section">
+        <div
+          id="hero-bg-layer"
+          class="hero-bg"
+          style="background-image: url('/src/assets/images/winter_night_hero_1797723486329.jpg')"
+          role="img"
+          aria-label="Snowy pine valley beneath a deep starry Christmas night sky"
+        ></div>
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <!-- Animated Warm Christmas Fairy Lights Garland -->
+        <div id="fairy-lights" class="fairy-lights" aria-hidden="true"></div>
+
+        <!-- Large Animated Glowing Crescent Moon -->
+        <div class="hero-moon-wrap" aria-hidden="true">
+          <svg
+            class="crescent-moon"
+            viewBox="0 0 180 180"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff9e8" stop-opacity="0.45" />
+                <stop offset="55%" stop-color="#e2c07d" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#e2c07d" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="moonBody" x1="25" y1="20" x2="145" y2="160" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fffaf0" />
+                <stop offset="50%" stop-color="#f4dca6" />
+                <stop offset="100%" stop-color="#d5ab60" />
+              </linearGradient>
+            </defs>
+            <circle cx="90" cy="90" r="84" fill="url(#moonGlow)" />
+            <path
+              d="M108 32C76.5 32 51 57.5 51 89C51 120.5 76.5 146 108 146C121.6 146 134.1 141.2 143.9 133.2C133.2 147.6 116.1 157 96.8 157C64.3 157 38 130.7 38 98.2C38 65.7 64.3 39.4 96.8 39.4C100.7 39.4 104.5 39.8 108.1 40.5C108.1 37.6 108 34.8 108 32Z"
+              fill="url(#moonBody)"
+              transform="rotate(-14 92 94)"
+            />
+            <circle cx="128" cy="52" r="2.2" fill="#fff7e2" opacity="0.9" class="moon-orbit-star" />
+            <circle cx="42" cy="58" r="1.6" fill="#f4dca6" opacity="0.8" class="moon-orbit-star delay-1" />
+            <circle cx="142" cy="112" r="1.8" fill="#fff7e2" opacity="0.85" class="moon-orbit-star delay-2" />
+          </svg>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="hero-content">
+          <p class="eyebrow hero-eyebrow" data-field="hero.kicker">
+            December 2026 · A Keepsake Night
+          </p>
+          <h1 class="hero-title" data-field="hero.heading">
+            A Little Christmas Surprise for You
+          </h1>
+          <p class="hero-subtitle" data-field="hero.subtitle">
+            Someone prepared something special for you this Christmas.
+          </p>
+
+          <div class="hero-cta-group">
+            <button type="button" id="hero-open-btn" class="btn-primary btn-shimmer">
+              <span data-field="hero.ctaLabel">Open Your Christmas Surprise</span>
+              <span class="sparkle-glyph" aria-hidden="true">✦</span>
+            </button>
+
+            <button
+              type="button"
+              id="music-toggle-btn"
+              class="btn-ghost-audio"
+              aria-pressed="false"
+            >
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              <span id="music-toggle-label">Play Music Box</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle Scroll Prompt -->
+        <a href="#envelope" class="scroll-cue" aria-label="Scroll to envelope">
+          <span class="scroll-cue-line"></span>
+        </a>
+      </section>
+
+      <!-- ================================================================
+           SECTION 2: THE CHRISTMAS ENVELOPE – OPEN MY LETTER
+           ================================================================ -->
+      <section id="envelope" class="section envelope-section">
+        <div class="container center-col">
+          <p class="eyebrow" data-field="envelope.sectionKicker">Chapter One</p>
+          <h2 class="section-heading" data-field="envelope.sectionHeading">
+            A Letter Sealed Under the Moon
+          </h2>
+
+          <div class="envelope-stage">
+            <div id="christmas-envelope" class="envelope" data-state="closed">
+              <!-- Back Face of Envelope -->
+              <div class="envelope-back"></div>
+
+              <!-- Sliding Letter Sheet inside Envelope -->
+              <div class="envelope-letter-preview" aria-hidden="true">
+                <div class="preview-border">
+                  <span class="preview-star">✦</span>
+                  <p class="preview-script" data-field="christmasLetter.salutation">Dear [Name],</p>
+                  <p class="preview-line"></p>
+                  <p class="preview-line short"></p>
+                  <p class="preview-line"></p>
+                </div>
+              </div>
+
+              <!-- Bottom & Side Envelope Pocket Flaps -->
+              <div class="envelope-pocket">
+                <div class="envelope-foil-frame">
+                  <!-- Tiny Moon & Stars Illustration on Envelope -->
+                  <svg class="envelope-motif" viewBox="0 0 80 28" fill="none" aria-hidden="true">
+                    <path d="M12 14L13.2 10.8L16.4 9.6L13.2 8.4L12 5.2L10.8 8.4L7.6 9.6L10.8 10.8L12 14Z" fill="#b48a42" opacity="0.85" />
+                    <path d="M44 5C39.2 5 35.3 8.9 35.3 13.7C35.3 18.5 39.2 22.4 44 22.4C46 22.4 47.9 21.7 49.4 20.5C47.7 22.6 45 24 42 24C36.8 24 32.5 19.7 32.5 14.5C32.5 9.3 36.8 5 42 5C42.7 5 43.4 5 44 5Z" fill="#b48a42" opacity="0.9" />
+                    <path d="M68 17L68.9 14.5L71.4 13.6L68.9 12.7L68 10.2L67.1 12.7L64.6 13.6L67.1 14.5L68 17Z" fill="#b48a42" opacity="0.85" />
+                    <circle cx="24" cy="18" r="1.1" fill="#b48a42" opacity="0.65" />
+                    <circle cx="56" cy="9" r="1.2" fill="#b48a42" opacity="0.65" />
+                  </svg>
+
+                  <p class="envelope-recipient" data-field="envelope.recipientLine">
+                    To Someone Special
+                  </p>
+                  <p class="envelope-sender" data-field="envelope.senderLine">
+                    With warm wishes
+                  </p>
+                </div>
+              </div>
+
+              <!-- Animated 3D Top Flap -->
+              <div class="envelope-flap"></div>
+
+              <!-- Clickable Embossed Burgundy & Gold Wax Seal -->
+              <button
+                type="button"
+                id="wax-seal-btn"
+                class="wax-seal"
+                aria-label="Break wax seal and open letter"
+              >
+                <span class="wax-seal-ring">
+                  <svg viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <path
+                      d="M18 5L20.6 14.2L29.8 16.8L20.6 19.4L18 28.6L15.4 19.4L6.2 16.8L15.4 14.2L18 5Z"
+                      fill="#f4dca6"
+                    />
+                    <circle cx="18" cy="16.8" r="11" stroke="#f4dca6" stroke-opacity="0.45" stroke-width="0.9" />
+                  </svg>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <p id="envelope-hint" class="envelope-hint" data-field="envelope.hintText">
+            Click the wax seal to open your letter
+          </p>
+
+          <button type="button" id="envelope-replay-btn" class="btn-subtle" hidden>
+            <span data-field="envelope.replayLabel">Seal &amp; Replay Envelope</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 3: THE PERSONAL CHRISTMAS LETTER
+           ================================================================ -->
+      <section id="letter" class="section letter-section">
+        <div class="container narrow-col">
+          <article class="letter-paper reveal-on-scroll" id="christmas-letter-card">
+            <!-- Delicate Gold Border Corner Stars -->
+            <div class="letter-frame">
+              <span class="corner-star top-left" aria-hidden="true">✦</span>
+              <span class="corner-star top-right" aria-hidden="true">✦</span>
+              <span class="corner-star bottom-left" aria-hidden="true">✦</span>
+              <span class="corner-star bottom-right" aria-hidden="true">✦</span>
+
+              <!-- Glowing Flickering Beeswax Candle Accent -->
+              <div class="letter-candle" aria-hidden="true">
+                <div class="candle-halo"></div>
+                <div class="candle-flame"></div>
+                <div class="candle-wick"></div>
+                <div class="candle-body"></div>
+                <div class="candle-dish"></div>
+              </div>
+
+              <div class="letter-header">
+                <p class="letter-date" data-field="christmasLetter.dateLabel">December 25, 2026</p>
+                <h2 class="letter-heading" data-field="christmasLetter.heading">
+                  My Christmas Letter to You
+                </h2>
+                <div class="letter-divider" aria-hidden="true">
+                  <span></span><em>✦</em><span></span>
+                </div>
+              </div>
+
+              <div class="letter-body-wrap">
+                <p class="letter-salutation" data-field="christmasLetter.salutation">
+                  Dear [Name],
+                </p>
+                <div id="christmas-letter-text" class="letter-prose"></div>
+                <div class="letter-signoff">
+                  <p class="letter-closing" data-field="christmasLetter.closing">
+                    Warmly, under the winter stars,
+                  </p>
+                  <p class="letter-signature" data-field="christmasLetter.signature">
+                    [Your Name]
+                  </p>
+                </div>
+                <p class="letter-ps" data-field="christmasLetter.postscript">
+                  P.S. Scroll slowly — there are a few little surprises tucked inside.
+                </p>
+              </div>
+
+              <div class="letter-controls">
+                <button type="button" id="xmas-show-full-btn" class="btn-paper-action">
+                  Show Full Letter
+                </button>
+                <button type="button" id="xmas-replay-type-btn" class="btn-paper-action">
+                  Replay Typewriter
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 4: PERSONAL PHOTO GALLERY (SCRAPBOOK POLAROIDS)
+           ================================================================ -->
+      <section id="gallery" class="section gallery-section">
+        <div class="container">
+          <div class="section-head-row">
+            <div>
+              <p class="eyebrow" data-field="gallery.kicker">Chapter Two</p>
+              <h2 class="section-heading" data-field="gallery.heading">
+                Quiet Moments We Kept
+              </h2>
+              <p class="section-subtitle" data-field="gallery.subtitle">
+                A scrapbook of favorite photos, videos, and warm moments worth keeping. Open Edit Mode anytime to upload videos, swap pictures, or rearrange memories.
+              </p>
+            </div>
+            <button type="button" id="manage-photos-btn" class="btn-secondary-gold">
+              Manage Media
+            </button>
+          </div>
+
+          <div id="polaroid-grid" class="polaroid-grid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 5: LITTLE CHRISTMAS SURPRISES
+           ================================================================ -->
+      <section id="surprises" class="section surprises-section">
+        <div class="container">
+          <div class="center-col section-head-center">
+            <p class="eyebrow" data-field="surprises.kicker">Chapter Three</p>
+            <h2 class="section-heading" data-field="surprises.heading">
+              Little Christmas Surprises
+            </h2>
+            <p class="section-subtitle" data-field="surprises.subtitle">
+              Click the glowing ornaments on the tree, unwrap the velvet gift box, and tap the twinkling stars for hidden notes.
+            </p>
+            <p id="surprise-progress" class="quiet-meta">0 of 10 surprises discovered</p>
+          </div>
+
+          <div class="surprises-grid">
+            <!-- Left: Interactive Glowing Christmas Tree with Clickable Ornaments -->
+            <div class="tree-showcase reveal-on-scroll">
+              <div class="tree-frame">
+                <img
+                  id="tree-spotlight-img"
+                  src="/src/assets/images/christmas_tree_spotlight_1797723486642.jpg"
+                  alt="Decorated evergreen Christmas tree glowing with warm lights and burgundy ribbons"
+                  class="tree-image"
+                  referrerpolicy="no-referrer"
+                />
+                <div class="tree-vignette" aria-hidden="true"></div>
+                <div id="ornament-layer" class="ornament-layer"></div>
+              </div>
+              <p class="tree-caption">Tap any glowing ornament on the tree to reveal a note</p>
+            </div>
+
+            <!-- Right: Animated Velvet Gift Box + Hidden Star Notes -->
+            <div class="surprises-side">
+              <!-- Interactive Gift Box -->
+              <div class="gift-card reveal-on-scroll">
+                <p class="eyebrow small" data-field="surprises.gift.kicker">Wrapped Just for You</p>
+                <h3 class="card-title" data-field="surprises.gift.title">A Little Velvet Gift</h3>
+
+                <button
+                  type="button"
+                  id="gift-box-btn"
+                  class="gift-box"
+                  data-open="false"
+                  aria-expanded="false"
+                  aria-label="Open Christmas gift box"
+                >
+                  <span class="gift-lid">
+                    <span class="gift-bow">
+                      <span class="bow-loop left"></span>
+                      <span class="bow-loop right"></span>
+                      <span class="bow-knot"></span>
+                    </span>
+                    <span class="gift-ribbon-h"></span>
+                  </span>
+                  <span class="gift-base">
+                    <span class="gift-ribbon-v"></span>
+                    <span class="gift-inner-glow">✦</span>
+                  </span>
+                </button>
+
+                <p id="gift-closed-hint" class="gift-hint" data-field="surprises.gift.closedHint">
+                  Tap the ribbon to unwrap your gift
+                </p>
+
+                <div id="gift-revealed-panel" class="gift-revealed" hidden>
+                  <p class="gift-message" data-field="surprises.gift.message"></p>
+                  <div class="gift-coupon">
+                    <span class="gift-coupon-label" data-field="surprises.gift.couponLabel">Good For</span>
+                    <strong class="gift-coupon-value" data-field="surprises.gift.couponValue"></strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hidden Sweet Notes Behind Animated Stars -->
+              <div class="stars-card reveal-on-scroll">
+                <h3 class="card-title" data-field="surprises.starNotesHeading">
+                  Secret Notes Behind the Stars
+                </h3>
+                <div id="star-notes-row" class="star-notes-row"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 6: A SPECIAL NEW YEAR LETTER – WELCOME 2027
+           ================================================================ -->
+      <section id="newyear" class="section newyear-section">
+        <div
+          id="newyear-bg-layer"
+          class="newyear-bg"
+          style="background-image: url('/src/assets/images/new_year_sky_bg_1797723485484.jpg')"
+          role="img"
+          aria-label="Midnight winter bay reflecting distant champagne-gold New Year fireworks"
+        ></div>
+        <div class="newyear-scrim" aria-hidden="true"></div>
+
+        <div class="container narrow-col relative-z">
+          <div class="center-col section-head-center">
+            <p class="eyebrow gold-bright" data-field="newYear.kicker">
+              Chapter Four · Welcome 2027
+            </p>
+            <h2 class="section-heading large" data-field="newYear.heading">
+              Before the Year Ends...
+            </h2>
+          </div>
+
+          <article class="letter-paper newyear-letter reveal-on-scroll" id="newyear-letter-card">
+            <div class="letter-frame">
+              <span class="corner-star top-left" aria-hidden="true">✦</span>
+              <span class="corner-star top-right" aria-hidden="true">✦</span>
+              <span class="corner-star bottom-left" aria-hidden="true">✦</span>
+              <span class="corner-star bottom-right" aria-hidden="true">✦</span>
+
+              <div class="letter-header">
+                <p class="letter-date" data-field="newYear.yearBadge">Welcome 2027</p>
+                <h3 class="letter-heading" data-field="newYear.letterHeading">
+                  A Note for the Year Ahead
+                </h3>
+                <div class="letter-divider" aria-hidden="true">
+                  <span></span><em>✦</em><span></span>
+                </div>
+              </div>
+
+              <div class="letter-body-wrap">
+                <p class="letter-salutation" data-field="newYear.salutation">Dear [Name],</p>
+                <div id="newyear-letter-text" class="letter-prose"></div>
+                <div class="letter-signoff">
+                  <p class="letter-closing" data-field="newYear.closing">
+                    Raising a quiet wish to midnight,
+                  </p>
+                  <p class="letter-signature" data-field="newYear.signature">[Your Name]</p>
+                </div>
+              </div>
+
+              <div class="letter-controls">
+                <button type="button" id="ny-show-full-btn" class="btn-paper-action">
+                  Show Full Letter
+                </button>
+                <button type="button" id="ny-replay-type-btn" class="btn-paper-action">
+                  Replay Typewriter
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SECTION 7: FINAL SURPRISE – FIREWORKS & HEARTFELT MESSAGE
+           ================================================================ -->
+      <section id="finale" class="section finale-section">
+        <div class="finale-scrim" aria-hidden="true"></div>
+        <div class="container narrow-col center-col relative-z">
+          <!-- Grand Celestial Big Moon & Orbiting Constellation Stage -->
+          <div class="grand-moon-stage" aria-hidden="true">
+            <div class="grand-moon-corona"></div>
+            <div class="grand-moon-ring ring-outer">
+              <span class="orbit-star s1">✦</span>
+              <span class="orbit-star s2">·</span>
+              <span class="orbit-star s3">✧</span>
+            </div>
+            <div class="grand-moon-ring ring-inner">
+              <span class="orbit-star s4">✦</span>
+              <span class="orbit-star s5">·</span>
+            </div>
+            <div class="grand-moon-wrap" id="grand-moon-wrap">
+              <svg
+                class="grand-moon-svg"
+                viewBox="0 0 260 260"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <radialGradient id="grandMoonAura" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fffdf4" stop-opacity="0.52" />
+                    <stop offset="48%" stop-color="#f4dca6" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#e2c07d" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="grandMoonFace" x1="35" y1="30" x2="210" y2="230" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fffdf5" />
+                    <stop offset="45%" stop-color="#f7e3b7" />
+                    <stop offset="100%" stop-color="#cfa358" />
+                  </linearGradient>
+                  <radialGradient id="moonCrater" cx="40%" cy="40%" r="60%">
+                    <stop offset="0%" stop-color="#b98e46" stop-opacity="0.22" />
+                    <stop offset="100%" stop-color="#9e7430" stop-opacity="0.02" />
+                  </radialGradient>
+                  <mask id="crescentCut">
+                    <rect width="260" height="260" fill="white" />
+                    <circle cx="158" cy="106" r="78" fill="black" />
+                  </mask>
+                </defs>
+                <circle cx="130" cy="130" r="126" fill="url(#grandMoonAura)" />
+                <g mask="url(#crescentCut)" transform="rotate(-14 130 130)">
+                  <circle cx="122" cy="130" r="88" fill="url(#grandMoonFace)" />
+                  <circle cx="72" cy="126" r="18" fill="url(#moonCrater)" />
+                  <circle cx="88" cy="176" r="13" fill="url(#moonCrater)" />
+                  <circle cx="64" cy="158" r="8" fill="url(#moonCrater)" />
+                  <circle cx="96" cy="84" r="10" fill="url(#moonCrater)" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p class="eyebrow gold-bright" data-field="finale.kicker">Until the Stars Align Again</p>
+          <h2 class="finale-heading" data-field="finale.heading">
+            Merry Christmas &amp; Happy New Year 2027!
+          </h2>
+          <p class="finale-message" data-field="finale.message">
+            Thank you for being part of my year. I hope life gives you countless reasons to smile. Always take care of yourself, and may beautiful things find their way to you.
+          </p>
+
+          <div class="finale-signature-block">
+            <p class="finale-sign-prefix" data-field="finale.signaturePrefix">
+              With love and warm wishes,
+            </p>
+            <p class="finale-sign-name" data-field="finale.signatureName">[YOUR NAME]</p>
+          </div>
+
+          <div class="finale-actions">
+            <button type="button" id="launch-fireworks-btn" class="btn-primary btn-shimmer">
+              <span data-field="finale.fireworkButtonLabel">Launch Fireworks</span>
+            </button>
+            <button type="button" id="wish-star-btn" class="btn-secondary-gold">
+              <span data-field="finale.wishButtonLabel">Send a Shooting Star</span>
+            </button>
+          </div>
+          <p class="quiet-meta finale-tip">Tip: Click anywhere in the midnight sky to launch a firework</p>
+        </div>
+
+        <footer class="site-footer">
+          <div class="footer-inner">
+            <span class="footer-copy" data-field="siteTitle">Winter Letter</span>
+            <div class="footer-links">
+              <a href="#opening" class="footer-link">Replay from Top</a>
+              <span aria-hidden="true">·</span>
+              <button type="button" id="footer-edit-btn" class="footer-link-btn">Edit Mode</button>
+              <span aria-hidden="true">·</span>
+              <button type="button" id="footer-export-btn" class="footer-link-btn">Export Keepsake</button>
+            </div>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <!-- ================================================================
+         MODAL: SURPRISE NOTE (Ornaments & Hidden Stars)
+         ================================================================ -->
+    <div id="surprise-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="surprise-modal-title">
+      <div class="modal-card paper-modal">
+        <button type="button" class="modal-close" data-close-modal="surprise-modal" aria-label="Close note">×</button>
+        <p id="surprise-modal-kicker" class="eyebrow dark-gold">Hidden Note</p>
+        <h3 id="surprise-modal-title" class="modal-title"></h3>
+        <div class="letter-divider" aria-hidden="true"><span></span><em>✦</em><span></span></div>
+        <p id="surprise-modal-message" class="modal-message"></p>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL: FULL-SCREEN PHOTO LIGHTBOX (Unmodified Original Photos)
+         ================================================================ -->
+    <div id="lightbox-modal" class="modal-overlay lightbox-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+      <div class="lightbox-shell">
+        <button type="button" class="lightbox-close" data-close-modal="lightbox-modal" aria-label="Close photo viewer">×</button>
+
+        <div class="lightbox-stage">
+          <button type="button" id="lightbox-prev" class="lightbox-nav prev" aria-label="Previous item">‹</button>
+          <img id="lightbox-img" src="" alt="" class="lightbox-img" referrerpolicy="no-referrer" />
+          <video id="lightbox-video" class="lightbox-video" controls playsinline hidden></video>
+          <button type="button" id="lightbox-next" class="lightbox-nav next" aria-label="Next item">›</button>
+        </div>
+
+        <div class="lightbox-meta">
+          <div>
+            <p id="lightbox-date" class="quiet-meta"></p>
+            <p id="lightbox-caption" class="lightbox-caption"></p>
+          </div>
+          <span id="lightbox-count" class="quiet-meta tabular"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         EDIT MODE STUDIO DRAWER (Customize Every Word, Photo & Theme)
+         ================================================================ -->
+    <div id="edit-backdrop" class="edit-backdrop" hidden></div>
+    <aside id="edit-drawer" class="edit-drawer" hidden aria-label="Edit Mode Studio">
+      <div class="edit-drawer-header">
+        <div>
+          <h2 class="edit-title">Edit Mode</h2>
+          <p id="save-status" class="edit-save-status">Changes save automatically</p>
+        </div>
+        <button type="button" id="close-edit-btn" class="modal-close light" aria-label="Close Edit Mode">×</button>
+      </div>
+
+      <!-- Editor Tabs -->
+      <div class="edit-tabs" role="tablist" aria-label="Customize sections">
+        <button type="button" class="edit-tab active" data-tab="opening" role="tab" aria-selected="true">Opening</button>
+        <button type="button" class="edit-tab" data-tab="christmas" role="tab" aria-selected="false">Christmas</button>
+        <button type="button" class="edit-tab" data-tab="photos" role="tab" aria-selected="false">Media</button>
+        <button type="button" class="edit-tab" data-tab="surprises" role="tab" aria-selected="false">Surprises</button>
+        <button type="button" class="edit-tab" data-tab="newyear" role="tab" aria-selected="false">New Year</button>
+        <button type="button" class="edit-tab" data-tab="music" role="tab" aria-selected="false">Music</button>
+        <button type="button" class="edit-tab" data-tab="theme" role="tab" aria-selected="false">Theme</button>
+      </div>
+
+      <!-- Editor Scroll Body -->
+      <div id="edit-body" class="edit-body"></div>
+
+      <!-- Drawer Footer Actions -->
+      <div class="edit-footer">
+        <button type="button" id="edit-export-btn" class="btn-editor-secondary">Export JSON</button>
+        <label class="btn-editor-secondary file-label">
+          Import JSON
+          <input type="file" id="edit-import-input" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" id="edit-done-btn" class="btn-editor-primary">Done Editing</button>
+      </div>
+    </aside>
+
+    <!-- Floating Mini Music Controller (visible once reading starts or music plays) -->
+    <div id="floating-music-bar" class="floating-music-bar" hidden aria-label="Background music controls">
+      <button type="button" id="mini-music-toggle" class="mini-music-btn" aria-label="Play or pause music">
+        <span id="mini-music-icon" aria-hidden="true">♪</span>
+      </button>
+      <div class="mini-music-info">
+        <span id="mini-music-title" class="mini-music-title">Music Box</span>
+      </div>
+      <input
+        type="range"
+        id="mini-music-volume"
+        class="mini-music-volume"
+        min="0"
+        max="100"
+        value="65"
+        aria-label="Music volume"
+      />
+    </div>
+
+    <!-- Custom Uploaded Background Audio Element -->
+    <audio id="bg-audio" preload="auto"></audio>
+
+    <!-- Linked JavaScript -->
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>
