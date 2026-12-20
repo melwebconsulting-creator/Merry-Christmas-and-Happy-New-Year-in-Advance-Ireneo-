@@ -1,0 +1,323 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened global primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'yslyn26@gmail.com';
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isSafeUrlOrEmpty(val) {
+      return val is string
+        && val.size() <= 1500
+        && (
+          val == ''
+          || val.matches('^/src/assets/.*$')
+          || val.matches('^https://.*$')
+          || val.matches('^http://.*$')
+        );
+    }
+
+    // 3. Modular Validation Blueprints
+    function isValidNav(m) {
+      return m is map
+        && m.keys().hasOnly(['letter', 'gallery', 'surprises', 'newYear'])
+        && isStr(m.letter, 40)
+        && isStr(m.gallery, 40)
+        && isStr(m.surprises, 40)
+        && isStr(m.newYear, 40);
+    }
+
+    function isValidScenes(m) {
+      return m is map
+        && m.keys().hasOnly(['heroBg', 'treeImg', 'newYearBg'])
+        && isSafeUrlOrEmpty(m.heroBg)
+        && isSafeUrlOrEmpty(m.treeImg)
+        && isSafeUrlOrEmpty(m.newYearBg);
+    }
+
+    function isValidHero(m) {
+      return m is map
+        && m.keys().hasOnly(['kicker', 'heading', 'subtitle', 'ctaLabel'])
+        && isStr(m.kicker, 180)
+        && isStr(m.heading, 240)
+        && isStr(m.subtitle, 500)
+        && isStr(m.ctaLabel, 120);
+    }
+
+    function isValidEnvelope(m) {
+      return m is map
+        && m.keys().hasOnly([
+          'sectionKicker',
+          'sectionHeading',
+          'recipientLine',
+          'senderLine',
+          'hintText',
+          'replayLabel'
+        ])
+        && isStr(m.sectionKicker, 120)
+        && isStr(m.sectionHeading, 200)
+        && isStr(m.recipientLine, 160)
+        && isStr(m.senderLine, 160)
+        && isStr(m.hintText, 240)
+        && isStr(m.replayLabel, 100);
+    }
+
+    function isValidXmasLetter(m) {
+      return m is map
+        && m.keys().hasOnly([
+          'heading',
+          'dateLabel',
+          'salutation',
+          'body',
+          'closing',
+          'signature',
+          'postscript'
+        ])
+        && isStr(m.heading, 200)
+        && isStr(m.dateLabel, 120)
+        && isStr(m.salutation, 160)
+        && isStr(m.body, 10000)
+        && isStr(m.closing, 240)
+        && isStr(m.signature, 160)
+        && isStr(m.postscript, 500);
+    }
+
+    function isValidGallery(m) {
+      return m is map
+        && m.keys().hasOnly(['kicker', 'heading', 'subtitle', 'emptyMessage'])
+        && isStr(m.kicker, 120)
+        && isStr(m.heading, 200)
+        && isStr(m.subtitle, 600)
+        && isStr(m.emptyMessage, 300);
+    }
+
+    function isValidPhotos(items) {
+      return items is list
+        && items.size() <= 24
+        && (
+          items.size() == 0
+          || (
+            items[0] is map
+            && items[0].keys().hasOnly(['id', 'type', 'src', 'caption', 'date', 'rotation', 'sticker'])
+            && isStr(items[0].id, 120)
+            && items[0].type in ['image', 'video']
+            && isSafeUrlOrEmpty(items[0].src)
+            && isStr(items[0].caption, 400)
+            && isStr(items[0].date, 100)
+            && items[0].rotation is number
+            && items[0].sticker in ['star', 'moon', 'pine', 'heart', 'none']
+          )
+        );
+    }
+
+    function isValidSurprises(m) {
+      return m is map
+        && m.keys().hasOnly([
+          'kicker',
+          'heading',
+          'subtitle',
+          'ornaments',
+          'gift',
+          'starNotesHeading',
+          'starNotes'
+        ])
+        && isStr(m.kicker, 120)
+        && isStr(m.heading, 200)
+        && isStr(m.subtitle, 600)
+        && isStr(m.starNotesHeading, 200)
+        && m.ornaments is list
+        && m.ornaments.size() <= 12
+        && m.gift is map
+        && m.gift.keys().hasOnly(['kicker', 'title', 'closedHint', 'message', 'couponLabel', 'couponValue'])
+        && isStr(m.gift.message, 1500)
+        && m.starNotes is list
+        && m.starNotes.size() <= 6;
+    }
+
+    function isValidNewYear(m) {
+      return m is map
+        && m.keys().hasOnly([
+          'kicker',
+          'heading',
+          'letterHeading',
+          'salutation',
+          'body',
+          'closing',
+          'signature',
+          'yearBadge'
+        ])
+        && isStr(m.kicker, 160)
+        && isStr(m.heading, 240)
+        && isStr(m.letterHeading, 200)
+        && isStr(m.salutation, 160)
+        && isStr(m.body, 10000)
+        && isStr(m.closing, 240)
+        && isStr(m.signature, 160)
+        && isStr(m.yearBadge, 100);
+    }
+
+    function isValidFinale(m) {
+      return m is map
+        && m.keys().hasOnly([
+          'kicker',
+          'heading',
+          'message',
+          'signaturePrefix',
+          'signatureName',
+          'wishButtonLabel',
+          'fireworkButtonLabel'
+        ])
+        && isStr(m.kicker, 160)
+        && isStr(m.heading, 240)
+        && isStr(m.message, 2500)
+        && isStr(m.signaturePrefix, 200)
+        && isStr(m.signatureName, 160)
+        && isStr(m.wishButtonLabel, 100)
+        && isStr(m.fireworkButtonLabel, 100);
+    }
+
+    function isValidMusic(m) {
+      return m is map
+        && m.keys().hasOnly(['src', 'title', 'autoPlayOnOpen', 'loop', 'volume'])
+        && isSafeUrlOrEmpty(m.src)
+        && isStr(m.title, 180)
+        && m.autoPlayOnOpen is bool
+        && m.loop is bool
+        && m.volume is number
+        && m.volume >= 0
+        && m.volume <= 1;
+    }
+
+    function isValidTheme(m) {
+      return m is map
+        && m.keys().hasOnly(['accent', 'snowIntensity', 'showFairyLights'])
+        && m.accent in ['gold', 'burgundy', 'silver']
+        && m.snowIntensity in ['gentle', 'cozy', 'heavy']
+        && m.showFairyLights is bool;
+    }
+
+    function isValidLetter(data) {
+      return data.keys().hasAll([
+          'siteTitle',
+          'navLabels',
+          'scenes',
+          'hero',
+          'envelope',
+          'christmasLetter',
+          'gallery',
+          'photos',
+          'surprises',
+          'newYear',
+          'finale',
+          'music',
+          'theme',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'siteTitle',
+          'navLabels',
+          'scenes',
+          'hero',
+          'envelope',
+          'christmasLetter',
+          'gallery',
+          'photos',
+          'surprises',
+          'newYear',
+          'finale',
+          'music',
+          'theme',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isStr(data.siteTitle, 120) && data.siteTitle.size() >= 1
+        && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && isValidNav(data.navLabels)
+        && isValidScenes(data.scenes)
+        && isValidHero(data.hero)
+        && isValidEnvelope(data.envelope)
+        && isValidXmasLetter(data.christmasLetter)
+        && isValidGallery(data.gallery)
+        && isValidPhotos(data.photos)
+        && isValidSurprises(data.surprises)
+        && isValidNewYear(data.newYear)
+        && isValidFinale(data.finale)
+        && isValidMusic(data.music)
+        && isValidTheme(data.theme);
+    }
+
+    // 4. Collection Match: /letters/{letterId}
+    match /letters/{letterId} {
+      allow get: if isValidId(letterId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner()
+        && isValidId(letterId)
+        && isValidLetter(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner()
+        && isValidId(letterId)
+        && isValidLetter(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'siteTitle',
+          'navLabels',
+          'scenes',
+          'hero',
+          'envelope',
+          'christmasLetter',
+          'gallery',
+          'photos',
+          'surprises',
+          'newYear',
+          'finale',
+          'music',
+          'theme',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner()
+        && isValidId(letterId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

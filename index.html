@@ -634,9 +634,20 @@
       <div class="edit-drawer-header">
         <div>
           <h2 class="edit-title">Edit Mode</h2>
-          <p id="save-status" class="edit-save-status">Changes save automatically</p>
+          <p id="save-status" class="edit-save-status">Changes save in this browser</p>
         </div>
         <button type="button" id="close-edit-btn" class="modal-close light" aria-label="Close Edit Mode">×</button>
+      </div>
+
+      <!-- Cloud Save Bar (saves text, letters, surprises, theme & URLs online for everyone) -->
+      <div class="cloud-save-bar" id="cloud-save-bar">
+        <div class="cloud-save-copy">
+          <p id="cloud-status-text" class="cloud-status-text">Sign in to save your edits online for anyone with the link.</p>
+        </div>
+        <div class="cloud-save-actions">
+          <button type="button" id="cloud-auth-btn" class="btn-mini">Sign in</button>
+          <button type="button" id="cloud-sync-btn" class="btn-mini cloud-primary" hidden>Save Online</button>
+        </div>
       </div>
 
       <!-- Editor Tabs -->

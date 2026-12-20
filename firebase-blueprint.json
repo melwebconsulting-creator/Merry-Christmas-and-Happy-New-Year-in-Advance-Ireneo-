@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "LetterConfig": {
+      "title": "LetterConfig",
+      "description": "Publicly readable keepsake Christmas and New Year 2027 letter configuration writable only by the verified owner.",
+      "type": "object",
+      "properties": {
+        "siteTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "navLabels": { "type": "object", "description": "Navigation link labels (letter, gallery, surprises, newYear)" },
+        "scenes": { "type": "object", "description": "Safe relative or HTTPS URLs for heroBg, treeImg, newYearBg" },
+        "hero": { "type": "object", "description": "Opening screen copy (kicker, heading, subtitle, ctaLabel)" },
+        "envelope": { "type": "object", "description": "Envelope copy (sectionKicker, sectionHeading, recipientLine, senderLine, hintText, replayLabel)" },
+        "christmasLetter": { "type": "object", "description": "Personal Christmas letter fields" },
+        "gallery": { "type": "object", "description": "Gallery headings and empty state message" },
+        "photos": { "type": "array", "description": "Bounded list (max 24 items) of photo/video metadata with safe URLs (no base64 blobs)" },
+        "surprises": { "type": "object", "description": "Ornaments (max 12), gift box content, and star notes (max 6)" },
+        "newYear": { "type": "object", "description": "New Year 2027 letter fields" },
+        "finale": { "type": "object", "description": "Final fireworks screen copy and signature" },
+        "music": { "type": "object", "description": "Music title, safe URL or empty string for built-in music box, loop, volume, autoPlayOnOpen" },
+        "theme": { "type": "object", "description": "accent (gold/burgundy/silver), snowIntensity (gentle/cozy/heavy), showFairyLights" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create (immutable)" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on every update" }
+      },
+      "required": [
+        "siteTitle",
+        "navLabels",
+        "scenes",
+        "hero",
+        "envelope",
+        "christmasLetter",
+        "gallery",
+        "photos",
+        "surprises",
+        "newYear",
+        "finale",
+        "music",
+        "theme",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/letters/{letterId}": {
+      "schema": { "$ref": "#/entities/LetterConfig" },
+      "description": "Stores the customized Christmas and New Year 2027 letter document (e.g. 'main') with public get read and verified owner-only writes."
+    }
+  }
+}

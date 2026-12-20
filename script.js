@@ -16,6 +16,314 @@
     11. Initialization & Event Wiring
    ========================================================================== */
 
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth';
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  getDocFromServer,
+  setDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+import firebaseConfig from './firebase-applet-config.json';
+
+// ==========================================================================
+// 0. FIREBASE INITIALIZATION, CONNECTION TEST & STRUCTURED ERROR HANDLER
+// ==========================================================================
+const OWNER_EMAIL = 'yslyn26@gmail.com';
+const CLOUD_COLLECTION = 'letters';
+const CLOUD_DOC_ID = 'main';
+const CLOUD_PATH = `${CLOUD_COLLECTION}/${CLOUD_DOC_ID}`;
+
+const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp, firebaseConfig.firestoreDatabaseId);
+const auth = getAuth(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
+
+const OperationType = Object.freeze({
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write',
+});
+
+function handleFirestoreError(error, operationType, path) {
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid || null,
+      email: auth.currentUser?.email || null,
+      emailVerified: auth.currentUser?.emailVerified ?? null,
+      isAnonymous: auth.currentUser?.isAnonymous ?? null,
+      tenantId: auth.currentUser?.tenantId || null,
+      providerInfo:
+        auth.currentUser?.providerData?.map((p) => ({
+          providerId: p.providerId,
+          email: p.email,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+}
+
+let currentUser = null;
+let cloudCreatedAt = null;
+let cloudOwnerId = null;
+
+function isSafeCloudUrl(val, fallback = '') {
+  if (typeof val !== 'string') return fallback;
+  const trimmed = val.trim().slice(0, 1500);
+  if (
+    trimmed === '' ||
+    trimmed.startsWith('/src/assets/') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://')
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+function clampStr(val, maxLen) {
+  return String(val ?? '').slice(0, maxLen);
+}
+
+function buildCloudPayload(srcState, ownerUid, existingCreatedAt) {
+  let localOnlyCount = 0;
+  const checkMedia = (val, fallback) => {
+    if (typeof val === 'string' && (val.startsWith('idb:') || val.startsWith('data:'))) {
+      localOnlyCount++;
+      return fallback;
+    }
+    return isSafeCloudUrl(val, fallback);
+  };
+
+  const payload = {
+    siteTitle: clampStr(srcState.siteTitle || 'Winter Letter', 120),
+    navLabels: {
+      letter: clampStr(srcState.navLabels.letter, 40),
+      gallery: clampStr(srcState.navLabels.gallery, 40),
+      surprises: clampStr(srcState.navLabels.surprises, 40),
+      newYear: clampStr(srcState.navLabels.newYear, 40),
+    },
+    scenes: {
+      heroBg: checkMedia(srcState.scenes.heroBg, DEFAULT_SCENES.heroBg),
+      treeImg: checkMedia(srcState.scenes.treeImg, DEFAULT_SCENES.treeImg),
+      newYearBg: checkMedia(srcState.scenes.newYearBg, DEFAULT_SCENES.newYearBg),
+    },
+    hero: {
+      kicker: clampStr(srcState.hero.kicker, 180),
+      heading: clampStr(srcState.hero.heading, 240),
+      subtitle: clampStr(srcState.hero.subtitle, 500),
+      ctaLabel: clampStr(srcState.hero.ctaLabel, 120),
+    },
+    envelope: {
+      sectionKicker: clampStr(srcState.envelope.sectionKicker, 120),
+      sectionHeading: clampStr(srcState.envelope.sectionHeading, 200),
+      recipientLine: clampStr(srcState.envelope.recipientLine, 160),
+      senderLine: clampStr(srcState.envelope.senderLine, 160),
+      hintText: clampStr(srcState.envelope.hintText, 240),
+      replayLabel: clampStr(srcState.envelope.replayLabel, 100),
+    },
+    christmasLetter: {
+      heading: clampStr(srcState.christmasLetter.heading, 200),
+      dateLabel: clampStr(srcState.christmasLetter.dateLabel, 120),
+      salutation: clampStr(srcState.christmasLetter.salutation, 160),
+      body: clampStr(srcState.christmasLetter.body, 10000),
+      closing: clampStr(srcState.christmasLetter.closing, 240),
+      signature: clampStr(srcState.christmasLetter.signature, 160),
+      postscript: clampStr(srcState.christmasLetter.postscript, 500),
+    },
+    gallery: {
+      kicker: clampStr(srcState.gallery.kicker, 120),
+      heading: clampStr(srcState.gallery.heading, 200),
+      subtitle: clampStr(srcState.gallery.subtitle, 600),
+      emptyMessage: clampStr(srcState.gallery.emptyMessage, 300),
+    },
+    photos: (srcState.photos || []).slice(0, 24).map((p, idx) => {
+      const safeSrc = checkMedia(p.src, '');
+      return {
+        id: clampStr(p.id || `photo-${idx + 1}`, 120),
+        type: p.type === 'video' ? 'video' : 'image',
+        src: safeSrc,
+        caption: clampStr(p.caption, 400),
+        date: clampStr(p.date, 100),
+        rotation: Number.isFinite(Number(p.rotation)) ? Number(p.rotation) : 0,
+        sticker: ['star', 'moon', 'pine', 'heart', 'none'].includes(p.sticker) ? p.sticker : 'star',
+      };
+    }).filter((p) => p.src !== ''),
+    surprises: {
+      kicker: clampStr(srcState.surprises.kicker, 120),
+      heading: clampStr(srcState.surprises.heading, 200),
+      subtitle: clampStr(srcState.surprises.subtitle, 600),
+      starNotesHeading: clampStr(srcState.surprises.starNotesHeading, 200),
+      ornaments: (srcState.surprises.ornaments || []).slice(0, 12).map((o, i) => ({
+        id: clampStr(o.id || `orn-${i + 1}`, 80),
+        label: clampStr(o.label, 120),
+        message: clampStr(o.message, 1200),
+        x: Number.isFinite(Number(o.x)) ? Number(o.x) : 50,
+        y: Number.isFinite(Number(o.y)) ? Number(o.y) : 50,
+        color: ['gold', 'burgundy', 'pearl'].includes(o.color) ? o.color : 'gold',
+      })),
+      gift: {
+        kicker: clampStr(srcState.surprises.gift.kicker, 120),
+        title: clampStr(srcState.surprises.gift.title, 200),
+        closedHint: clampStr(srcState.surprises.gift.closedHint, 240),
+        message: clampStr(srcState.surprises.gift.message, 1500),
+        couponLabel: clampStr(srcState.surprises.gift.couponLabel, 80),
+        couponValue: clampStr(srcState.surprises.gift.couponValue, 260),
+      },
+      starNotes: (srcState.surprises.starNotes || []).slice(0, 6).map((s, i) => ({
+        id: clampStr(s.id || `star-${i + 1}`, 80),
+        title: clampStr(s.title, 120),
+        message: clampStr(s.message, 1200),
+      })),
+    },
+    newYear: {
+      kicker: clampStr(srcState.newYear.kicker, 160),
+      heading: clampStr(srcState.newYear.heading, 240),
+      letterHeading: clampStr(srcState.newYear.letterHeading, 200),
+      salutation: clampStr(srcState.newYear.salutation, 160),
+      body: clampStr(srcState.newYear.body, 10000),
+      closing: clampStr(srcState.newYear.closing, 240),
+      signature: clampStr(srcState.newYear.signature, 160),
+      yearBadge: clampStr(srcState.newYear.yearBadge, 100),
+    },
+    finale: {
+      kicker: clampStr(srcState.finale.kicker, 160),
+      heading: clampStr(srcState.finale.heading, 240),
+      message: clampStr(srcState.finale.message, 2500),
+      signaturePrefix: clampStr(srcState.finale.signaturePrefix, 200),
+      signatureName: clampStr(srcState.finale.signatureName, 160),
+      wishButtonLabel: clampStr(srcState.finale.wishButtonLabel, 100),
+      fireworkButtonLabel: clampStr(srcState.finale.fireworkButtonLabel, 100),
+    },
+    music: {
+      src: checkMedia(srcState.music.src, ''),
+      title: clampStr(srcState.music.title, 180),
+      autoPlayOnOpen: srcState.music.autoPlayOnOpen !== false,
+      loop: srcState.music.loop !== false,
+      volume: Math.max(0, Math.min(1, Number(srcState.music.volume ?? 0.65))),
+    },
+    theme: {
+      accent: ['gold', 'burgundy', 'silver'].includes(srcState.theme.accent)
+        ? srcState.theme.accent
+        : 'gold',
+      snowIntensity: ['gentle', 'cozy', 'heavy'].includes(srcState.theme.snowIntensity)
+        ? srcState.theme.snowIntensity
+        : 'cozy',
+      showFairyLights: Boolean(srcState.theme.showFairyLights),
+    },
+    ownerId: existingCreatedAt ? cloudOwnerId : ownerUid,
+    createdAt: existingCreatedAt || serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  return { payload, localOnlyCount };
+}
+
+async function loadCloudLetter() {
+  try {
+    const snap = await getDoc(doc(db, CLOUD_COLLECTION, CLOUD_DOC_ID));
+    if (snap.exists()) {
+      const data = snap.data();
+      cloudCreatedAt = data.createdAt || null;
+      cloudOwnerId = data.ownerId || null;
+      return mergeContent(data);
+    }
+    return null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, CLOUD_PATH);
+  }
+}
+
+async function saveLetterToCloud() {
+  if (!currentUser) {
+    setCloudStatus('Please sign in first to save online.');
+    return;
+  }
+  if (!currentUser.emailVerified || currentUser.email !== OWNER_EMAIL) {
+    setCloudStatus(`Sign in with ${OWNER_EMAIL} to save edits online.`);
+    return;
+  }
+  setCloudStatus('Saving online…');
+  try {
+    const ref = doc(db, CLOUD_COLLECTION, CLOUD_DOC_ID);
+    const existingSnap = await getDoc(ref);
+    if (existingSnap.exists()) {
+      cloudCreatedAt = existingSnap.data().createdAt || cloudCreatedAt;
+      cloudOwnerId = existingSnap.data().ownerId || cloudOwnerId;
+    } else {
+      cloudCreatedAt = null;
+      cloudOwnerId = null;
+    }
+    const { payload, localOnlyCount } = buildCloudPayload(state, currentUser.uid, cloudCreatedAt);
+    await setDoc(ref, payload);
+    const savedSnap = await getDoc(ref);
+    if (savedSnap.exists()) {
+      cloudCreatedAt = savedSnap.data().createdAt || cloudCreatedAt;
+      cloudOwnerId = savedSnap.data().ownerId || cloudOwnerId;
+    }
+    if (localOnlyCount > 0) {
+      setCloudStatus(
+        `Saved online! (${localOnlyCount} device-uploaded file(s) stay local only — paste https:// links to share media too.)`
+      );
+    } else {
+      setCloudStatus('Saved online! Anyone with the link now sees your edits.');
+    }
+  } catch (error) {
+    setCloudStatus('Could not save online. Check console for details.');
+    handleFirestoreError(error, OperationType.WRITE, CLOUD_PATH);
+  }
+}
+
+function setCloudStatus(msg) {
+  const el = document.getElementById('cloud-status-text');
+  if (el) el.textContent = msg;
+}
+
+function updateCloudAuthUI() {
+  const authBtn = document.getElementById('cloud-auth-btn');
+  const syncBtn = document.getElementById('cloud-sync-btn');
+  if (!authBtn || !syncBtn) return;
+
+  if (currentUser) {
+    authBtn.textContent = 'Sign out';
+    syncBtn.hidden = false;
+    if (currentUser.email === OWNER_EMAIL) {
+      setCloudStatus(`Signed in as ${currentUser.email}. Click Save Online to publish your edits.`);
+    } else {
+      setCloudStatus(`Signed in as ${currentUser.email}. Use ${OWNER_EMAIL} to save online.`);
+    }
+  } else {
+    authBtn.textContent = 'Sign in';
+    syncBtn.hidden = true;
+    setCloudStatus('Sign in to save your edits online for anyone with the link.');
+  }
+}
+
 // ==========================================================================
 // 1. DEFAULT EDITABLE CONTENT & STATE
 // ==========================================================================
@@ -1527,6 +1835,34 @@ function makeScenePicker(title, sceneKey) {
 
   acts.append(changeLbl, resetBtn);
   meta.appendChild(acts);
+
+  const linkLabel = document.createElement('label');
+  linkLabel.className = 'field-label';
+  linkLabel.textContent = 'Direct Link (https:// — syncs online)';
+  const linkInput = document.createElement('input');
+  linkInput.type = 'url';
+  linkInput.className = 'field-input';
+  linkInput.placeholder = 'https://example.com/your-picture.jpg';
+  linkInput.value =
+    state.scenes[sceneKey] && !state.scenes[sceneKey].startsWith('idb:') && !state.scenes[sceneKey].startsWith('data:')
+      ? state.scenes[sceneKey]
+      : '';
+  linkInput.addEventListener('change', () => {
+    const val = linkInput.value.trim();
+    if (val === '') {
+      state.scenes[sceneKey] = DEFAULT_SCENES[sceneKey];
+    } else if (val.startsWith('https://') || val.startsWith('http://') || val.startsWith('/src/assets/')) {
+      state.scenes[sceneKey] = val;
+    } else {
+      return;
+    }
+    applyScenePictures();
+    thumb.src = getDisplayUrl(state.scenes[sceneKey] || DEFAULT_SCENES[sceneKey]);
+    scheduleSave();
+  });
+  linkLabel.appendChild(linkInput);
+  meta.appendChild(linkLabel);
+
   row.appendChild(meta);
   return row;
 }
@@ -1589,10 +1925,9 @@ function renderEditTab() {
     guide.innerHTML = `
       <summary>How to add videos &amp; change pictures</summary>
       <ol>
-        <li>Click <strong>+ Upload Photos or Videos</strong> below to add any picture (JPG/PNG) or video (MP4/WebM/MOV) straight from your device.</li>
-        <li>To swap any existing photo or video, click <strong>Replace</strong> on its card below.</li>
-        <li>To change the Opening Sky, Christmas Tree, or New Year backdrop, use <strong>Scene Pictures</strong> right underneath.</li>
-        <li>Everything stays unmodified and saves automatically in your browser.</li>
+        <li>Click <strong>+ Upload Photos or Videos</strong> to add JPG, PNG, MP4, WebM, or MOV files from your device.</li>
+        <li>To swap any existing photo or video, click <strong>Replace</strong> on its card below, or change backgrounds under <strong>Scene Pictures</strong>.</li>
+        <li><strong>Saving online:</strong> Device uploads stay saved in this browser only. To show custom photos, videos, or backgrounds on someone else's device, paste a direct <strong>https://</strong> link in the card's Direct Link box and click <strong>Save Online</strong>.</li>
       </ol>
     `;
     body.appendChild(guide);
@@ -1807,6 +2142,32 @@ function renderEditTab() {
       stLabel.appendChild(stSelect);
       card.appendChild(stLabel);
 
+      const urlLabel = document.createElement('label');
+      urlLabel.className = 'field-label';
+      urlLabel.textContent = 'Direct Link (https:// — syncs online)';
+      const urlInput = document.createElement('input');
+      urlInput.type = 'url';
+      urlInput.className = 'field-input';
+      urlInput.placeholder = isVideo
+        ? 'https://example.com/memory.mp4'
+        : 'https://example.com/photo.jpg';
+      urlInput.value =
+        item.src && !item.src.startsWith('idb:') && !item.src.startsWith('data:') ? item.src : '';
+      urlInput.addEventListener('change', () => {
+        const val = urlInput.value.trim();
+        if (val.startsWith('https://') || val.startsWith('http://') || val.startsWith('/src/assets/')) {
+          item.src = val;
+          if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(val)) {
+            item.type = 'video';
+          }
+          renderGallery();
+          renderEditTab();
+          scheduleSave();
+        }
+      });
+      urlLabel.appendChild(urlInput);
+      card.appendChild(urlLabel);
+
       gList.appendChild(card);
     });
     body.appendChild(gList);
@@ -1886,9 +2247,9 @@ function renderEditTab() {
     guide.innerHTML = `
       <summary>How to add background music while he reads</summary>
       <ol>
-        <li>Click <strong>+ Upload Your Song</strong> below to add any MP3, M4A, WAV, or OGG file from your device.</li>
-        <li>Keep <strong>Auto-play when letter opens</strong> checked so the song begins smoothly the moment he clicks <em>Open Your Christmas Surprise</em> or breaks the wax seal.</li>
-        <li>It automatically pauses when he plays a video, then resumes after.</li>
+        <li>Click <strong>+ Upload Your Song</strong> below to add any MP3, M4A, WAV, or OGG file from your device (stays saved in this browser).</li>
+        <li>To share a custom song on someone else's device, paste a direct <strong>https://</strong> audio link below and click <strong>Save Online</strong>.</li>
+        <li>Keep <strong>Auto-play when letter opens</strong> checked so it starts when he clicks <em>Open</em> or breaks the wax seal, and pauses automatically during videos.</li>
       </ol>
     `;
     body.appendChild(guide);
@@ -1965,6 +2326,36 @@ function renderEditTab() {
 
     nowCard.append(tName, tMeta, actRow);
     gUpload.appendChild(nowCard);
+
+    const musicUrlLabel = document.createElement('label');
+    musicUrlLabel.className = 'field-label';
+    musicUrlLabel.textContent = 'Direct Audio Link (https:// — syncs online)';
+    const musicUrlInput = document.createElement('input');
+    musicUrlInput.type = 'url';
+    musicUrlInput.className = 'field-input';
+    musicUrlInput.placeholder = 'https://example.com/song.mp3';
+    musicUrlInput.value =
+      state.music.src && !state.music.src.startsWith('idb:') && !state.music.src.startsWith('data:')
+        ? state.music.src
+        : '';
+    musicUrlInput.addEventListener('change', () => {
+      const val = musicUrlInput.value.trim();
+      if (val === '') {
+        pauseAllMusic();
+        state.music.src = '';
+      } else if (val.startsWith('https://') || val.startsWith('http://')) {
+        state.music.src = val;
+      } else {
+        return;
+      }
+      syncAudioSource();
+      updateMusicUI();
+      renderEditTab();
+      scheduleSave();
+    });
+    musicUrlLabel.appendChild(musicUrlInput);
+    gUpload.appendChild(musicUrlLabel);
+
     body.appendChild(gUpload);
 
     const gOpts = makeGroup('Playback Settings');
@@ -2513,11 +2904,56 @@ function updateMusicUI() {
 }
 
 async function init() {
-  state = await loadState();
+  if (typeof window !== 'undefined') {
+    testConnection();
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    updateCloudAuthUI();
+  });
+
+  const authBtn = document.getElementById('cloud-auth-btn');
+  const syncBtn = document.getElementById('cloud-sync-btn');
+  if (authBtn) {
+    authBtn.addEventListener('click', async () => {
+      try {
+        if (currentUser) {
+          await signOut(auth);
+        } else {
+          await signInWithPopup(auth, googleProvider);
+        }
+      } catch (err) {
+        setCloudStatus(err instanceof Error ? err.message : 'Sign-in cancelled.');
+      }
+    });
+  }
+  if (syncBtn) {
+    syncBtn.addEventListener('click', () => {
+      saveLetterToCloud().catch(() => {});
+    });
+  }
+
+  // Load local browser draft first for instant render & local videos/photos
+  const localState = await loadState();
+  state = localState;
+
+  // Then check Firestore cloud copy so any visitor on another device immediately sees saved edits
+  try {
+    const cloudState = await loadCloudLetter();
+    if (cloudState) {
+      state = cloudState;
+      setSaveStatus('Loaded saved online version');
+    }
+  } catch {
+    // Offline or not yet saved online — keep local state gracefully
+  }
+
   await hydrateAllMediaUrls();
   syncAudioSource();
   applyContentToDOM();
   updateMusicUI();
+  updateCloudAuthUI();
   wireEvents();
   resizeSky();
   requestAnimationFrame(renderSky);

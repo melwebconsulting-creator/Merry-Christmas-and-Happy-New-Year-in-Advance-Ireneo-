@@ -2521,6 +2521,43 @@ main {
   color: var(--cream);
 }
 
+/* Cloud Save Bar in Edit Mode */
+.cloud-save-bar {
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(var(--accent-rgb), 0.18);
+  background: rgba(var(--accent-rgb), 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cloud-save-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.cloud-status-text {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: rgba(244, 239, 228, 0.88);
+}
+
+.cloud-save-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-mini.cloud-primary {
+  background: linear-gradient(135deg, #c69a50, #e7c886);
+  border-color: transparent;
+  color: #1c150c;
+  font-weight: 600;
+}
+
 /* Music Tab & Volume Slider */
 .music-now-card {
   border: 1px solid rgba(var(--accent-rgb), 0.32);
